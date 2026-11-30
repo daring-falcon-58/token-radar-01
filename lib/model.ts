@@ -36,26 +36,26 @@ export type BoardRow = {
   name: string;
   category: string;
   chains: string[];
-  tvl: number;
+  tvl_usd: number;
   change7d: number | null;
   ageDays: number | null;
   multiple: number;
   sizeFactor: number;
   growthMult: number;
   maturityMult: number;
-  implied: number;
+  implied_value_usd: number;
   odds: number;
   oddsCat: number;
   oddsTvl: number;
   oddsAge: number;
-  expected: number;
+  expected_value_usd: number;
   verdict: Verdict;
   cost: number;
   capacity: number;
   holdDays: number;
   gasPerAction: number;
   watchlist: boolean;
-  farmSteps: string[];
+  farm_steps: string[];
 };
 
 export function isPre(p: Protocol): boolean {
@@ -140,29 +140,29 @@ export function buildBoard(snap: Snapshot): Board {
       name: p.name,
       category: p.category ?? "Other",
       chains: p.chains,
-      tvl: p.tvl_usd,
+      tvl_usd: p.tvl_usd,
       change7d: p.change_7d,
       ageDays: age,
       multiple: cm.multiple,
       sizeFactor: cm.sizeFactor,
       growthMult: growthMult(p.change_7d, TERMS_E),
       maturityMult: maturityMult(age, TERMS_E),
-      implied: imp,
+      implied_value_usd: imp,
       odds: o,
       oddsCat: oddsModel.catRate[p.category ?? "Other"] ?? oddsModel.baseRate,
       oddsTvl: oddsModel.tvlRate[tvlBand(p.tvl_usd)] ?? oddsModel.baseRate,
       oddsAge: oddsModel.ageRate[ageBand(p.listed_at, snap.as_of)] ?? oddsModel.baseRate,
-      expected: exp,
+      expected_value_usd: exp,
       verdict: verdict(cap, cost),
       cost,
       capacity: cap,
       holdDays: hold,
       gasPerAction: gas,
       watchlist: snap.watchlist.includes(p.slug),
-      farmSteps: farmSteps(p.name, chain, gas, hold, cost, cap),
+      farm_steps: farmSteps(p.name, chain, gas, hold, cost, cap),
     });
   }
-  rows.sort((a, b) => b.implied - a.implied || (a.slug < b.slug ? -1 : 1));
+  rows.sort((a, b) => b.implied_value_usd - a.implied_value_usd || (a.slug < b.slug ? -1 : 1));
   rows.forEach((r, i) => { r.rank = i + 1; });
   const verdictCounts: Record<string, number> = {};
   for (const r of rows) verdictCounts[r.verdict] = (verdictCounts[r.verdict] ?? 0) + 1;

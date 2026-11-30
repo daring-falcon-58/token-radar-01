@@ -67,8 +67,8 @@
       "launched one — and how to farm it. " + rows.length + " protocols ranked by " +
       "implied value: TVL × the sector's fitted mcap/TVL multiple, adjusted for " +
       "growth and maturity. Snapshot " + esc(D.asOf) + " (DefiLlama, frozen). " +
-      "Top of the board: <b>" + esc(top.name) + "</b> at " + money(top.implied) +
-      " implied, " + pct(top.odds, 1) + " launch odds, " + money(top.expected) + " expected.</p>";
+      "Top of the board: <b>" + esc(top.name) + "</b> at " + money(top.implied_value_usd) +
+      " implied, " + pct(top.odds, 1) + " launch odds, " + money(top.expected_value_usd) + " expected.</p>";
   }
 
   function stripsHtml() {
@@ -96,8 +96,8 @@
     return '<div class="facts">' +
       fact("Board rows", String(rows.length)) +
       fact("Watchlist", D.integrity.watchlistCovered + " / " + D.integrity.watchlist) +
-      fact("Top implied", money(rows[0].implied)) +
-      fact("Top expected", money(rows[0].expected)) +
+      fact("Top implied", money(rows[0].implied_value_usd)) +
+      fact("Top expected", money(rows[0].expected_value_usd)) +
       fact("Odds range", pct(D.oddsRange[0], 1) + " – " + pct(D.oddsRange[1], 1)) +
       fact("Strong verdicts", String(vc["Strong"] || 0)) +
       "</div>";
@@ -108,13 +108,13 @@
 
   function chartHtml() {
     const top = rows.slice(0, 10);
-    const max = top[0].implied;
+    const max = top[0].implied_value_usd;
     let h = '<div class="chart"><h2 style="margin-top:0">Top 10 by implied value</h2>';
     for (const r of top) {
-      const w = Math.max(2, Math.round((r.implied / max) * 100));
+      const w = Math.max(2, Math.round((r.implied_value_usd / max) * 100));
       h += '<div class="bar-row"><span>' + r.rank + '</span><span class="nm">' + esc(r.name) + "</span>" +
         '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + w + '%"></span></span>' +
-        '<span class="bar-val">' + money(r.implied) + "</span></div>";
+        '<span class="bar-val">' + money(r.implied_value_usd) + "</span></div>";
     }
     return h + "</div>";
   }
@@ -151,9 +151,9 @@
   }
 
   const COLS = [
-    ["rank", "#"], ["name", "Protocol"], ["tvl", "TVL"], ["change", "7d"],
-    ["age", "Age"], ["implied", "Implied value"], ["odds", "Launch odds"],
-    ["expected", "Expected value"], ["verdict", "Farm verdict"], ["token", "Token"],
+    ["rank", "#"], ["name", "Protocol"], ["tvl_usd", "TVL"], ["change", "7d"],
+    ["age", "Age"], ["implied_value_usd", "Implied value"], ["odds", "Launch odds"],
+    ["expected_value_usd", "Expected value"], ["verdict", "Farm verdict"], ["token", "Token"],
   ];
   function boardHtml(list) {
     let h = '<table class="board"><thead><tr>';
@@ -166,12 +166,12 @@
     for (const r of list) {
       h += '<tr data-slug="' + esc(r.slug) + '"><td>' + r.rank + "</td>" +
         "<td><b>" + esc(r.name) + "</b> " + (r.watchlist ? '<span class="tag">watchlist</span>' : "") + "</td>" +
-        '<td class="num">' + money(r.tvl) + "</td>" +
+        '<td class="num">' + money(r.tvl_usd) + "</td>" +
         '<td class="num">' + changeLabel(r.change7d) + "</td>" +
         "<td>" + ageLabel(r.ageDays) + "</td>" +
-        '<td class="num"><b>' + money(r.implied) + "</b></td>" +
+        '<td class="num"><b>' + money(r.implied_value_usd) + "</b></td>" +
         '<td class="num">' + pct(r.odds, 1) + "</td>" +
-        '<td class="num">' + money(r.expected) + "</td>" +
+        '<td class="num">' + money(r.expected_value_usd) + "</td>" +
         "<td>" + pill(r.verdict) + "</td>" +
         '<td><span class="tag">Pre-token</span></td></tr>';
     }
@@ -235,8 +235,8 @@
   }
 
   function detailHtml(r) {
-    const recompute = Math.round(r.tvl * r.multiple * r.growthMult * r.maturityMult);
-    const ok = recompute === r.implied;
+    const recompute = Math.round(r.tvl_usd * r.multiple * r.growthMult * r.maturityMult);
+    const ok = recompute === r.implied_value_usd;
     const chain = (r.chains && r.chains[0]) || "Ethereum";
     const sec = D.sectors.find((s) => s.category === r.category);
     const secText = sec
@@ -244,26 +244,26 @@
       : "no fit comps in sector " + esc(r.category) + " — global median ratio applies (× size factor " + r.sizeFactor.toFixed(3) + ")";
     let h = '<div class="dlg-body"><button class="dlg-close" id="dlg-close">Close ✕</button>' +
       "<h2>" + esc(r.name) + "</h2>" +
-      '<p class="muted">' + esc(r.category) + " · " + esc(r.chains.join(", ")) + " · TVL " + money(r.tvl) +
+      '<p class="muted">' + esc(r.category) + " · " + esc(r.chains.join(", ")) + " · TVL " + money(r.tvl_usd) +
       " · age " + ageLabel(r.ageDays) + (r.watchlist ? ' · <span class="tag">watchlist</span>' : "") + "</p>" +
       "<h3>Implied value</h3>" +
       '<div class="eq">implied = TVL × multiple × growth × maturity<br>' +
-      moneyFull(r.tvl) + " × " + r.multiple.toFixed(4) + " × " + r.growthMult.toFixed(4) + " × " +
-      r.maturityMult.toFixed(4) + " = <b>" + moneyFull(r.implied) + "</b></div>" +
+      moneyFull(r.tvl_usd) + " × " + r.multiple.toFixed(4) + " × " + r.growthMult.toFixed(4) + " × " +
+      r.maturityMult.toFixed(4) + " = <b>" + moneyFull(r.implied_value_usd) + "</b></div>" +
       "<p>Multiple " + r.multiple.toFixed(4) + "x (" + secText + "). Growth " + changeLabel(r.change7d) +
       " → ×" + r.growthMult.toFixed(3) + ". Maturity ×" + r.maturityMult.toFixed(3) + ".</p>" +
       "<p><b>Recompute check:</b> " + (ok ? "✓" : "≈") + " " + moneyFull(recompute) +
-      (ok ? " = board value." : " vs board " + moneyFull(r.implied) + " (rounding).") + "</p>" +
+      (ok ? " = board value." : " vs board " + moneyFull(r.implied_value_usd) + " (rounding).") + "</p>" +
       "<h3>Launch odds — " + pct(r.odds, 1) + "</h3>" +
       '<div class="eq">odds = mean(category ' + pct(r.oddsCat, 1) + ", TVL band " + pct(r.oddsTvl, 1) +
       ", age band " + pct(r.oddsAge, 1) + ") = " + pct(r.odds, 1) + "</div>" +
-      "<p>Expected value = " + moneyFull(r.implied) + " × " + pct(r.odds, 1) + " = <b>" +
-      moneyFull(r.expected) + "</b>.</p>" +
+      "<p>Expected value = " + moneyFull(r.implied_value_usd) + " × " + pct(r.odds, 1) + " = <b>" +
+      moneyFull(r.expected_value_usd) + "</b>.</p>" +
       "<h3>Farm plan — " + esc(r.verdict) + "</h3>" +
       "<p>Capacity <b>" + r.capacity.toLocaleString("en-US") + " farmers</b> at $100 each " +
       "(5% of expected value). Hold <b>" + r.holdDays + " days</b> on " + esc(chain) +
       " at $" + r.gasPerAction + " per action. Total gas <b>$" + r.cost + "</b>.</p>" +
-      "<ol class=\"steps\">" + r.farmSteps.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ol>" +
+      "<ol class=\"steps\">" + r.farm_steps.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ol>" +
       "</div>";
     return h;
   }
