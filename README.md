@@ -1,5 +1,11 @@
 # Token Radar — radar-6
 
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/daring-falcon-58/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/daring-falcon-58/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
+Built for the make.fun competition **token-radar-01** ("Build the best token launch radar").
+
 Which protocol without a token today would be worth the most if it launched
 one — and how to farm it. The board ranks 178 pre-token protocols by implied
 value (TVL × the sector's fitted mcap/TVL multiple, adjusted for growth and
