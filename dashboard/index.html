@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar radar-7 — joint ridge launch values, Platt-calibrated odds</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Token Radar <span class="tag">radar-7</span></h1>
+  <p class="lede">Which pre-token protocol is worth farming next, and what do I do about it — every value fitted jointly, every term tested blind twice, odds calibrated, all 198 rankable protocols priced.</p>
+  <div class="proof" id="proof-integrity"></div>
+  <div class="proof" id="proof-validation"></div>
+  <p class="facts" id="facts"></p>
+</header>
+<main>
+  <section class="panel" id="top10-panel">
+    <h2>Top 10 by implied value</h2>
+    <div id="top10-chart"></div>
+  </section>
+  <section class="panel">
+    <h2>Sector coefficients (joint ridge)</h2>
+    <p class="note">One regression fits the size slope and all 33 sector effects together (ridge λ=10). Positive = the sector launches richer than its size implies; negative = poorer. n = launched comps fitted.</p>
+    <table class="mini" id="sector-table"></table>
+  </section>
+  <section class="panel">
+    <h2>Board — <span id="row-count"></span> protocols</h2>
+    <div class="controls">
+      <label>Category <select id="f-cat"><option value="">All categories</option></select></label>
+      <label>Verdict <select id="f-verdict"><option value="">All verdicts</option><option>Strong</option><option>Worth it</option><option>Marginal</option><option>Thin</option></select></label>
+      <label><input type="checkbox" id="f-watchlist"> Watchlist only</label>
+      <label>Search <input type="search" id="f-search" placeholder="protocol name"></label>
+    </div>
+    <table class="board" id="board"></table>
+    <p class="note" id="board-note"></p>
+  </section>
+  <section class="panel" id="ridge-panel">
+    <h2>The ridge model</h2>
+    <div id="ridge-body"></div>
+  </section>
+  <section class="panel" id="model-panel">
+    <h2>Method, blind tests &amp; farm economics</h2>
+    <div id="model-body"></div>
+  </section>
+</main>
+<dialog id="detail"></dialog>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
