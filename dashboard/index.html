@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — radar-8</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Token Radar <span class="tag">radar-8</span></h1>
+  <p class="lede">Which pre-token protocol is worth farming next, and what do I do about it — every value fitted jointly, every term tested blind twice, odds from the peers&rsquo; record, all 198 rankable protocols priced.</p>
+  <p class="sub" id="snapshot-line">DefiLlama snapshot 2026-11-14 &middot; model refitted in this browser &middot; no network, no clock</p>
+</header>
+
+<section id="kpi" aria-label="headline numbers"></section>
+
+<section class="panel" id="accounting">
+  <h2>Protocol accounting</h2>
+  <p class="note" id="accounting-note"></p>
+  <div class="abar" id="abar"></div>
+  <ul class="legend" id="alegend"></ul>
+</section>
+
+<section class="panel" id="evidence">
+  <h2>Out-of-sample evidence</h2>
+  <p class="note">A term is kept only if it lowers the held-out miss on both tests: 60 fresh splits (30 seeds, swapped halves) and walk-forward (older listings price newer ones, 3 cuts). The same two tests decide the odds and the printed ranges.</p>
+  <div class="cols">
+    <div>
+      <h3>Value if a token launches &mdash; typical miss, 86 dated traded tokens</h3>
+      <table class="mini" id="ev-value"></table>
+    </div>
+    <div>
+      <h3>Token odds &mdash; Brier score (share called right), 645 dated peers</h3>
+      <table class="mini" id="ev-odds"></table>
+    </div>
+  </div>
+  <div>
+    <h3>Is the printed range honest?</h3>
+    <table class="mini" id="ev-range"></table>
+    <p class="note">The P25&ndash;P75 range holds about as often as stated. The P10&ndash;P90 range runs a little narrow walk-forward — the tails are heavier out of time than in the leave-one-out fit — and the dashboard says so instead of widening the range by hand.</p>
+  </div>
+</section>
+
+<section class="panel" id="chart-panel">
+  <h2>Top 10 by implied value</h2>
+  <p class="note">Implied value = launch value &times; launch odds. Ranked by what the launch is worth to a farmer, not by the launch value alone.</p>
+  <div id="top10"></div>
+</section>
+
+<section class="panel">
+  <h2>Board</h2>
+  <div class="controls">
+    <label>Search <input id="f-search" type="search" placeholder="name, chain, category"></label>
+    <label>Category <select id="f-cat"><option value="">All categories</option></select></label>
+    <label>Verdict <select id="f-verdict"><option value="">All verdicts</option><option>Farm</option><option>Marginal</option><option>Skip</option></select></label>
+    <label><input id="f-watch" type="checkbox"> Watchlist only</label>
+    <button id="f-reset" type="button">Reset</button>
+    <span id="row-count" class="note"></span>
+  </div>
+  <table class="board" id="board">
+    <thead>
+      <tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="tvl_usd">TVL</th>
+        <th data-sort="change_7d">7d</th>
+        <th data-sort="age_years">No-token age</th>
+        <th data-sort="odds">Token odds</th>
+        <th data-sort="launch_value_usd">If it launches</th>
+        <th data-sort="implied_value_usd">Implied value &middot; P25&ndash;P75</th>
+        <th data-sort="verdict">Verdict</th>
+        <th data-sort="net_usd">Net of fees</th>
+        <th data-sort="net_per_hour_usd">Net / hour</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="panel" id="sectors-panel">
+  <h2>Sector coefficients (joint ridge)</h2>
+  <p class="note">One regression fits the size slope and all 33 sector effects together (ridge &lambda;=10). Positive = the sector launches richer than its size implies; negative = poorer. n = dated traded comps fitted.</p>
+  <table class="mini" id="sectors"></table>
+</section>
+
+<section class="panel" id="model-panel">
+  <h2>How a row is priced</h2>
+  <div id="model-text"></div>
+</section>
+
+<dialog id="detail">
+  <form method="dialog"><button class="close" aria-label="Close">&times;</button></form>
+  <div id="detail-body"></div>
+</dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
