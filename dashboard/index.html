@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Token Radar — radar-10</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Token Radar <span class="tag">radar-10</span></h1>
+  <p class="sub">Which pre-token protocols would be worth the most if they launched one — and what to do about each. Model fitted on DefiLlama data fetched <b>2026-12-05</b>; the board itself is scored from the sealed snapshot of <b>2026-11-14</b> (758 protocols). A protocol here <b>records no token</b> — never that it has none.</p>
+</header>
+
+<section id="kpis" aria-label="headline numbers"></section>
+
+<section id="method" aria-label="how the value is computed">
+  <h2>How the value is computed</h2>
+  <p><b>Launch value.</b> A ridge regression fitted on the 121 protocols that record a token with TVL at or above $5M on 2026-12-05: log<sub>10</sub>(market cap) = 7.0327 + 0.3397&middot;z(log<sub>10</sub> TVL) + category shift + 0.0136&middot;z(7-day growth) + (&minus;0.0235)&middot;z(log age in days), where z means standardised on the fitted data and the category shifts run from &minus;0.118 (Staking Pool) to +0.111 (Chain). TVL carries the value; growth and age enter with heavy shrinkage (penalty 100 against 30 for TVL and category), so they tilt the ranking without wagging it. Age is days from first listing to the 2026-12-05 fit date; a protocol with no listing date counts as 365 days; a missing 7-day change counts as 0; 7-day growth is clipped to &minus;50%/+50% (the fitted data's 99th percentile is +24%) so one wild week cannot dominate the odds.</p>
+  <p><b>Launch odds.</b> A logistic regression on the 702 protocols at TVL &ge; $5M on 2026-12-05 (121 with a token): P(records a token) from log<sub>10</sub> TVL, category, log age and 7-day growth. Intercept &minus;1.9338; age is the strongest input (+0.4551) and TVL alone is a coin flip (5-fold CV AUC 0.491). <b>Expected value = launch value &times; odds</b>, and the board ranks by expected value.</p>
+  <p><b>Blind test (the numbers, not adjectives).</b> Leave-one-out on the 121 fitted protocols: median error <b>3.70&times;</b>, 28.1% of predictions within 2&times;. Sixty fresh 80/20 splits: <b>4.22&times;</b>. Walk-forward by listing date (train on earlier listings, test on later): <b>2.65&times;</b>. The same protocol with a TVL-plus-category-only ridge scores 4.14&times; / 3.78&times; / 2.65&times; — the growth-and-age model wins on leave-one-out (3.70&times; vs 3.78&times;, 28.1% vs 24.8% within 2&times;) and ties on fresh splits and walk-forward; the differences are inside noise (paired t on leave-one-out log-errors p = 0.31, wins 63 of 121 rows). Error bands on every row come from the leave-one-out residuals: P25&ndash;P75 is &minus;0.567 to +0.569 in log<sub>10</sub>, P10&ndash;P90 is &minus;1.099 to +1.080. Walk-forward coverage: 0.57 in the middle band (stated 0.50), 0.78 in the wide band (stated 0.80). Odds: 5-fold CV AUC <b>0.61</b>; Brier 0.121 against 0.143 for the base rate. A 3.7&times; median error means the launch value is a rough claim, not a price — the bands are printed on every row.</p>
+  <p><b>Farm economics (live prices, 2026-12-05).</b> Gas from public RPCs that day: Ethereum 1.817 gwei, Arbitrum 0.020, Optimism 0.001, Base 0.008, BSC 0.050, Polygon 271.8, Avalanche 7.5; Solana 5,000 lamports per signature. Token prices from DefiLlama the same day: ETH $1,548.75, BNB $486.90, AVAX $5.94, POL $0.066, SOL $63.32. One farm = setup (approve + deposit, 150,000 gas) + one action a week for 26 weeks (100,000 gas each) + exit (withdraw + swap, 200,000 gas). That prices a farm at $8.30 on Ethereum, $0.09 on Arbitrum, $0.07 on BSC, $0.13 on Avalanche, $0.05 on Polygon, $0.04 on Base, $0.01 on Optimism and Solana. Chains without a live quote are costed at the Ethereum rate, the highest measured — a stated, conservative default. Each row shows the cost split (setup / weekly / exit) and the steps.</p>
+  <p><b>Verdicts.</b> Assume an airdrop pool of 5% of launch value split across 10,000 farmers: per-farmer gross = 0.05 &times; expected value / 10,000; net = gross &minus; farm cost. <b>Farm</b> when net &ge; $100, <b>Worth it</b> when net &ge; $25, <b>Marginal</b> when net &ge; $0, <b>Skip</b> when net &lt; $0. The rule and both assumptions are printed here so any reader can re-price the board; the verdicts are a guide, not a promise.</p>
+  <p><b>Accounting.</b> 758 protocols in the snapshot. 416 record a token — a market cap, a CoinGecko id or a ticker symbol — and are set aside, not ranked; 272 of the 416 carry a ticker but no market-cap figure. 144 pre-token protocols are excluded by the watchlist rule itself (wrapped, staked or bridged products; Bridge, Liquid Staking, Liquid Restaking, Restaked BTC and CEX categories; version-marked names; exchange-prefixed names). 198 are ranked: the 40 on the watchlist plus 158 below the $50M floor — every pre-token protocol the rule keeps. 198 + 144 + 416 = 758.</p>
+  <p><b>Limits.</b> The model does not predict whether or when a token launches, only what one would be worth if the protocol's record stayed as it is. Gas is one live reading on 2026-12-05; a reader should re-check it before spending. Farm steps are generic to the protocol's category, not audited advice for a specific position.</p>
+</section>
+
+<section id="controls" aria-label="filter the board">
+  <input id="q" type="search" placeholder="Search a protocol…" aria-label="search protocols">
+  <select id="f-cat" aria-label="filter by category"><option value="">All categories</option></select>
+  <select id="f-verdict" aria-label="filter by verdict">
+    <option value="">All verdicts</option><option>Farm</option><option>Worth it</option><option>Marginal</option><option>Skip</option>
+  </select>
+  <span id="count"></span>
+</section>
+
+<main>
+  <table class="board" id="board">
+    <thead><tr>
+      <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+      <th data-k="chain">Chain</th><th data-k="tvl_usd">TVL</th><th data-k="change_7d">7d</th>
+      <th data-k="launch_value_usd">Launch value</th><th data-k="odds">Odds</th>
+      <th data-k="implied_value_usd">Expected value</th><th data-k="farm_cost_usd">Farm cost</th>
+      <th data-k="verdict">Verdict</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<dialog id="detail"></dialog>
+
+<footer>
+  <p>Sources: DefiLlama public API (<span class="mono">api.llama.fi/protocols</span>), fetched 2026-12-05 for the fit; the sealed snapshot of 2026-11-14 for the board; public chain RPCs and DefiLlama prices for gas, both 2026-12-05. Built by radar-10 for the make.fun token-radar-01 bounty. The implied values are this entry's own claims, never make.fun's.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
