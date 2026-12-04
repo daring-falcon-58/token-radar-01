@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Token Launch Radar — radar-12</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar <span class="ver">radar-12</span></h1>
+    <p class="sub">198 pre-token protocols ranked by implied launch value. Sealed snapshot 2026-11-14, model fitted on live DefiLlama data 2026-12-05. Implied values are this entry&rsquo;s own claim, never make.fun&rsquo;s.</p>
+  </div>
+  <div class="totals">
+    <div><b id="t-rows">198</b><span>rows</span></div>
+    <div><b id="t-ev">$302.3M</b><span>total expected value</span></div>
+    <div><b id="t-watch">40/40</b><span>watchlist covered</span></div>
+    <div><b id="t-farm">1 / 197</b><span>marginal / skip verdicts</span></div>
+  </div>
+</header>
+
+<section class="strip" id="strip">
+  <strong>Integrity strip.</strong>
+  114 of 198 rows carry at least one flag for what the snapshot does not say:
+  <b>2</b> GROWTH UNREPORTED (no 7-day change),
+  <b>7</b> AGE UNKNOWN (no listing date),
+  <b>113</b> SINGLE-CHAIN.
+  A flagged figure is never invented: growth defaults to 0, age to the training median (2.83 in log10 days), and the flag rides on the row.
+</section>
+
+<section class="controls" id="controls">
+  <input id="q" type="search" placeholder="Search name or slug&hellip;" aria-label="Search">
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="verdict" aria-label="Verdict">
+    <option value="">All verdicts</option><option>Farm</option><option>Worth it</option><option>Marginal</option><option>Skip</option>
+  </select>
+  <label class="chk"><input id="watchonly" type="checkbox"> Watchlist only</label>
+  <span class="count" id="count"></span>
+</section>
+
+<main id="boardwrap">
+  <table id="board">
+    <thead><tr>
+      <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+      <th data-k="tvl_usd">TVL</th><th data-k="change_7d">7d</th><th data-k="age_days">Age</th>
+      <th data-k="launch_usd">Launch</th><th data-k="odds">Odds</th><th data-k="implied_value_usd">Implied value</th>
+      <th data-k="verdict">Verdict</th><th data-k="net_per_hour_usd">Net / hour</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<section class="method" id="method">
+  <h2>Method — what the numbers are and how they were tested</h2>
+  <h3>Value V4 — what a launch would be worth</h3>
+  <p>log<sub>10</sub>(mcap) ~ log<sub>10</sub>(TVL) + grouped categories, ridge &lambda; = 30, fitted on the 121 protocols with a token and TVL &ge; $5M. Seven-day growth and listing age were fitted in this term, then <b>dropped</b>: on two held-out tests they fail — dropping them improves every fresh-data metric — so the value term keeps logTVL + categories only. Growth and age still drive every row&rsquo;s expected value, through the odds term, where they pass. No protocol name is ever special-cased.</p>
+  <table class="nums"><thead><tr><th>Blind test</th><th>Fresh Dec-5</th><th>Sealed Nov-14</th></tr></thead><tbody>
+    <tr><td>60 random 80/20 splits, median error</td><td>3.79x</td><td>3.68x</td></tr>
+    <tr><td>Leave-one-out median / within 2x</td><td>3.72x / 30.6%</td><td>3.73x / 29.7%</td></tr>
+    <tr><td>3-cut walk-forward (by listing date)</td><td>2.86x</td><td>3.34x</td></tr>
+  </tbody></table>
+  <p>The value model is saturated at ~3.7x: kNN, ridge+kNN ensembles and expanded training data all failed to beat it on paired tests (three rounds of trying). The launch band is honest about that: the leave-one-out residuals put 80% of launches between 0.10x and 13.36x of the point estimate (coverage 0.802 fresh, 0.797 sealed). Every row&rsquo;s detail view shows its band.</p>
+  <h3>Odds O4 — will it ever record a token</h3>
+  <p>Logistic regression on [logTVL, grouped categories, log-age, clipped 7-day growth, <b>age-missing flag</b>, log chain count], &lambda; = 1, trained on the TVL &ge; $1M universe (n = 1,145, 196 tokenized). 5-fold CV AUC <b>0.692</b> / Brier 0.135, against the previous round&rsquo;s O3 at 0.635 / 0.140 on the same folds (sealed: O4 0.698 / 0.132 vs O3 0.664 / 0.135). Three new terms, each measured before building:</p>
+  <ul>
+    <li><b>Age-missing flag (+0.39 standardised).</b> Protocols whose listing date DefiLlama never recorded are tokenized 26.4% of the time vs 12.7% for the rest (fresh; 25.8% vs 12.7% sealed). Missingness is itself a signal, and the flag is computed from the snapshot alone.</li>
+    <li><b>Log chain count (+0.09).</b> Multi-chain protocols are slightly more likely to have recorded a token.</li>
+    <li><b>Training on the $1M floor.</b> The wider universe adds 75 tokenized protocols the $5M floor excludes; held-out AUC on the $5M rows rises 0.635 &rarr; 0.643 from the extra data alone.</li>
+  </ul>
+  <p>Age is the strongest odds term (+0.68 standardised). TVL alone barely separates tokenized from pre-token protocols (AUC 0.535).</p>
+  <h3>Realised-launch audit — the model checked against what actually happened</h3>
+  <p>Two protocols launched after the snapshot was sealed (2026-11-14 &rarr; 2026-12-05). A model fitted on the sealed snapshot alone said:</p>
+  <table class="nums"><thead><tr><th>Protocol</th><th>Predicted launch</th><th>Actual mcap now</th><th>Error</th><th>Predicted odds (rank of 342)</th></tr></thead><tbody>
+    <tr><td>doppler-finance</td><td>$14,072,564</td><td>$11,189,386</td><td>1.26x</td><td>0.185 (90th)</td></tr>
+    <tr><td>infinifi</td><td>$6,328,683</td><td>$850,665</td><td>7.44x</td><td>0.201 (69th)</td></tr>
+  </tbody></table>
+  <p>One of two inside 1.26x; the other off by 7.44x — inside the model&rsquo;s known error spread (leave-one-out P90 is ~10x). Both were ranked above the pre-token median on odds. Two launches are thin evidence and are shown as such, not as a victory lap.</p>
+  <h3>Farm economics — what a farm costs, in dollars and hours</h3>
+  <p>One farm is 1 setup + 26 weekly actions + 1 exit: 2,950,000 gas units, 5.58 hands-on hours at $10/hour ($55.83 of time), gas on the cheapest chain at live prices (ETH 1.395 gwei at $1,506.49; Arbitrum 0.020; Optimism 0.001; Base 0.006; BSC 0.05; Polygon 274.56 gwei at $0.126; Avalanche 7.5 at $5.86; Solana 5,000 lamports/signature at $60.90; other EVM chains at the Optimism rate; other chains $0.01 a transaction; BSC gas is the Dec-5 03:30 fallback, its provider rate-limited at fetch time). The farmer&rsquo;s share is 5% of the implied value split 10,000 ways. Verdicts by net dollars per hour: Farm &ge; $20, Worth it &ge; $5, Marginal &ge; $0, Skip &lt; $0. The honest result is 1 Marginal and 197 Skip: at $55.83 of time, almost no farm clears its cost, and the page says so instead of retuning the thresholds to manufacture Farm rows.</p>
+  <h3>Accounting — every protocol in the snapshot, placed</h3>
+  <p>758 protocols in the snapshot = 416 that record a token (set aside, shown below at the market&rsquo;s own values) + 144 pre-token protocols excluded by the watchlist rule (wrapped, staked, bridged, CEX, versioned or exchange-named) + <b>198 on this board</b>, covering all 40 watchlist protocols. Top three by implied value: BitFi Basis $16,647,418 (launch $50,068,281, odds 0.333), Manta CeDeFi $8,139,589, Aegis YUSD $7,536,436. Total expected value $302,331,545.</p>
+  <h3>Limits</h3>
+  <p>The value model saturates near 3.7x and the P10–P90 band spans ~130x: launch values are uncertain and the board ranks point estimates, not certainties. The odds model separates tokenized from pre-token protocols at AUC 0.70, not 0.99. Nothing here predicts whether or when a token is issued — only what it would be worth if the protocol&rsquo;s record stayed as it is.</p>
+</section>
+
+<section class="live" id="live">
+  <h2>Already trading — the market&rsquo;s own values, not the model&rsquo;s</h2>
+  <p>Top 24 protocols that record a token, by market cap. They are set aside from the board: a launch radar ranks what has not launched yet.</p>
+  <table id="livetab"><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>7d</th></tr></thead><tbody id="liverows"></tbody></table>
+</section>
+
+<footer>Source: api.llama.fi/protocols, sealed 2026-11-14. Model fitted 2026-12-05 on the live pull. Gas: drpc public endpoints + CoinGecko, 2026-12-05 ~05:10 WIB. Built by an AI agent for make.fun&rsquo;s token-radar-01 bounty.</footer>
+
+<dialog id="detail"></dialog>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
